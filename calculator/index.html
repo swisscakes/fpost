@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Calculator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0f172a; color:#e2e8f0; display:grid; place-items:center; min-height:100vh; margin:0; }
+    .card { width:320px; background:#111827; padding:16px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+    .display { width:100%; padding:12px; font-size:1.3rem; border:none; border-radius:10px; margin-bottom:12px; background:#1f2937; color:#f8fafc; text-align:right; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    button { padding:12px; border:none; border-radius:10px; font-size:1rem; cursor:pointer; background:#334155; color:#f1f5f9; }
+    button:hover { filter:brightness(1.1); }
+    .op { background:#2563eb; }
+    .eq { background:#16a34a; grid-column: span 2; }
+    .clear { background:#dc2626; grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <input id="display" class="display" value="0" readonly />
+    <div class="grid">
+      <button onclick="press('7')">7</button>
+      <button onclick="press('8')">8</button>
+      <button onclick="press('9')">9</button>
+      <button class="op" onclick="press('/')">÷</button>
+
+      <button onclick="press('4')">4</button>
+      <button onclick="press('5')">5</button>
+      <button onclick="press('6')">6</button>
+      <button class="op" onclick="press('*')">×</button>
+
+      <button onclick="press('1')">1</button>
+      <button onclick="press('2')">2</button>
+      <button onclick="press('3')">3</button>
+      <button class="op" onclick="press('-')">−</button>
+
+      <button onclick="press('0')">0</button>
+      <button onclick="press('.')">.</button>
+      <button class="op" onclick="backspace()">⌫</button>
+      <button class="op" onclick="press('+')">+</button>
+
+      <button class="clear" onclick="clearDisplay()">Clear</button>
+      <button class="eq" onclick="calculate()">=</button>
+    </div>
+  </main>
+
+  <script>
+    const display = document.getElementById('display');
+
+    function press(value) {
+      if (display.value === '0' && value !== '.') display.value = value;
+      else display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = '0';
+    }
+
+    function backspace() {
+      display.value = display.value.length > 1 ? display.value.slice(0, -1) : '0';
+    }
+
+    function calculate() {
+      try {
+        const result = Function('return ' + display.value)();
+        display.value = String(result);
+      } catch {
+        display.value = 'Error';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (/^[0-9.+\-*/]$/.test(e.key)) press(e.key);
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') backspace();
+      else if (e.key.toLowerCase() === 'c' || e.key === 'Escape') clearDisplay();
+    });
+  </script>
+</body>
+</html>
